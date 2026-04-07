@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI Tools Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181c26;
+      --input: #1e2333;
+      --border: #2a3050;
+      --accent: #f5c518;
+      --accent-dark: #d4a800;
+      --text: #f0f2f8;
+      --muted: #7a859e;
+      --danger: #ff4d4d;
+      --success: #22c55e;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -80px; right: -80px;
+      width: 320px; height: 320px;
+      background: radial-gradient(circle, rgba(245,197,24,0.12) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -60px; left: -60px;
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(80,120,255,0.10) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .app-wrapper {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 430px;
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 32px 20px 40px;
+    }
+
+    /* ── Screens ── */
+    .screen {
+      display: none; flex-direction: column; gap: 0;
+      animation: fadeUp 0.38s cubic-bezier(.4,0,.2,1);
+    }
+    .screen.active { display: flex; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Header ── */
+    .screen-header { margin-bottom: 28px; }
+    .screen-header h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(42px, 10vw, 52px);
+      letter-spacing: 1px; color: var(--text); line-height: 1.05;
+    }
+    .screen-header p { margin-top: 6px; color: var(--muted); font-size: 14px; font-weight: 500; }
+
+    /* ── Tab bar ── */
+    .tab-bar {
+      display: flex; background: var(--card);
+      border-radius: var(--radius); padding: 5px; margin-bottom: 28px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1; padding: 13px 0; border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: background 0.22s, color 0.22s, box-shadow 0.22s;
+      background: transparent; color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--accent); color: #111;
+      box-shadow: 0 4px 18px rgba(245,197,24,0.28);
+    }
+
+    /* ── Form ── */
+    .form-group { margin-bottom: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label {
+      display: block; font-size: 11px; font-weight: 700;
+      letter-spacing: 1.2px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 7px;
+    }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-icon {
+      position: absolute; left: 14px; font-size: 16px;
+      pointer-events: none; color: var(--muted); line-height: 1;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="password"] {
+      width: 100%; background: var(--input);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-size: 15px;
+      padding: 14px 14px 14px 42px; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+    }
+    input::placeholder { color: var(--muted); }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245,197,24,0.12);
+    }
+
+    .pw-toggle {
+      position: absolute; right: 14px;
+      background: none; border: none; cursor: pointer;
+      font-size: 18px; color: var(--muted); padding: 0;
+      line-height: 1; transition: color 0.2s;
+    }
+    .pw-toggle:hover { color: var(--text); }
+
+    .forgot-row {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px;
+    }
+    .forgot-link {
+      font-size: 13px; font-weight: 600; color: var(--accent);
+      text-decoration: none; cursor: pointer; transition: opacity 0.2s;
+    }
+    .forgot-link:hover { opacity: 0.8; }
+
+    /* ── CTA Button ── */
+    .cta-btn {
+      width: 100%; padding: 17px; margin-top: 8px;
+      background: var(--accent); color: #111; border: none;
+      border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 800;
+      cursor: pointer; letter-spacing: 0.3px;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 22px rgba(245,197,24,0.3);
+    }
+    .cta-btn:hover { background: var(--accent-dark); box-shadow: 0 6px 28px rgba(245,197,24,0.4); }
+    .cta-btn:active { transform: scale(0.98); }
+    .cta-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* ── Divider ── */
+    .divider {
+      display: flex; align-items: center; gap: 12px; margin: 22px 0;
+      color: var(--muted); font-size: 12px; font-weight: 600;
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ── Error / Info messages ── */
+    .error-msg {
+      display: none; color: var(--danger);
+      font-size: 12px; font-weight: 600; margin-top: 5px; padding-left: 4px;
+    }
+    .error-msg.visible { display: block; }
+
+    /* ── Global toast ── */
+    #toast {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--card); border: 1.5px solid var(--border);
+      color: var(--text); padding: 12px 22px; border-radius: 50px;
+      font-size: 14px; font-weight: 600; z-index: 999;
+      transition: transform 0.3s cubic-bezier(.4,0,.2,1), opacity 0.3s;
+      opacity: 0; white-space: nowrap; max-width: 90vw; text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    #toast.success { border-color: var(--success); color: var(--success); }
+    #toast.error   { border-color: var(--danger);  color: var(--danger);  }
+
+    /* ── Spinner overlay ── */
+    #spinner {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15,17,23,0.75); z-index: 900;
+      align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+    }
+    #spinner.show { display: flex; }
+    .spin-ring {
+      width: 52px; height: 52px;
+      border: 4px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #spinner p { color: var(--muted); font-size: 14px; font-weight: 600; }
+
+    /* ── Success overlay ── */
+    .success-overlay {
+      display: none; position: fixed; inset: 0; background: var(--bg);
+      z-index: 800; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; text-align: center; padding: 40px;
+      animation: fadeUp 0.4s ease;
+    }
+    .success-overlay.show { display: flex; }
+    .success-icon {
+      width: 80px; height: 80px; background: var(--accent); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 36px;
+      animation: pop 0.4s 0.1s both cubic-bezier(.4,0,.2,1);
+    }
+    @keyframes pop {
+      from { transform: scale(0.5); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+    .success-overlay h2 { font-family: 'Bebas Neue', sans-serif; font-size: 36px; letter-spacing: 1px; }
+    .success-overlay p  { color: var(--muted); font-size: 15px; max-width: 280px; line-height: 1.5; }
+    .success-overlay .cta-btn { max-width: 260px; margin-top: 12px; }
+
+    /* ── Forgot Password screen ── */
+    #forgotScreen .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600; color: var(--accent);
+      cursor: pointer; margin-bottom: 20px; transition: opacity 0.2s;
+    }
+    #forgotScreen .back-link:hover { opacity: 0.8; }
+
+    /* ── OTP input group ── */
+    .otp-info {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px 16px;
+      font-size: 13px; color: var(--muted); line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .otp-info span { color: var(--accent); font-weight: 700; }
+
+    /* ── Brand strip ── */
+    .brand-strip {
+      margin-top: 32px; text-align: center;
+      color: var(--muted); font-size: 12px; letter-spacing: 0.5px;
+    }
+    .brand-strip span { color: var(--accent); font-weight: 700; }
+
+    /* ── Credits badge (shown after login) ── */
+    .credit-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(245,197,24,0.12); border: 1.5px solid rgba(245,197,24,0.3);
+      border-radius: 50px; padding: 6px 14px;
+      font-size: 13px; font-weight: 700; color: var(--accent);
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 360px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ SPINNER ═══ -->
+<div id="spinner">
+  <div class="spin-ring"></div>
+  <p id="spinnerMsg">Please wait…</p>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div id="toast"></div>
+
+<!-- ═══ SUCCESS OVERLAY (after sign-up) ═══ -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-icon">🎉</div>
+  <h2>You're In!</h2>
+  <p>Your account has been created with <strong style="color:var(--accent)">100 free credits</strong>. Welcome to the AI Tools Hub!</p>
+  <button class="cta-btn" onclick="goToSignIn()">Sign In Now →</button>
+</div>
+
+<!-- ═══ MAIN APP ═══ -->
+<div class="app-wrapper">
+
+  <!-- ─── SIGN IN ─── -->
+  <div class="screen active" id="signInScreen">
+    <div class="screen-header">
+      <h1>Welcome<br>back</h1>
+      <p>Your student toolkit for the AI generation</p>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('signIn')">Sign In</button>
+      <button class="tab-btn"        onclick="switchTab('signUp')">Sign Up</button>
+    </div>
+
+    <div class="form-group">
+      <label for="si-email">Email</label>
+      <div class="input-wrap">
+        <span class="input-icon">✉️</span>
+        <input type="email" id="si-email" placeholder="you@example.com" autocomplete="email">
+      </div>
+      <span class="error-msg" id="si-email-err">Please enter a valid email.</span>
+    </div>
+
+    <div class="form-group">
+      <div class="forgot-row">
+        <label for="si-password" style="margin-bottom:0">Password</label>
+        <a class="forgot-link" onclick="switchScreen('forgotScreen')">Forgot password?</a>
+      </div>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="si-password" placeholder="••••••••" autocomplete="current-password"
+               onkeydown="if(event.key==='Enter') handleSignIn()">
+        <button class="pw-toggle" onclick="togglePw('si-password',this)" tabindex="-1">👁️</button>
+      </div>
+      <span class="error-msg" id="si-pw-err">Password must be at least 6 characters.</span>
+    </div>
+
+    <button class="cta-btn" id="signInBtn" onclick="handleSignIn()">Sign In →</button>
+
+    <div class="brand-strip">Powered by <span>AI Tools Hub</span> · Secured & Private</div>
+  </div>
+
+  <!-- ─── SIGN UP ─── -->
+  <div class="screen" id="signUpScreen">
+    <div class="screen-header">
+      <h1>Create<br>account</h1>
+      <p>Join thousands of students exploring AI</p>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn"        onclick="switchTab('signIn')">Sign In</button>
+      <button class="tab-btn active" onclick="switchTab('signUp')">Sign Up</button>
+    </div>
+
+    <div class="form-group">
+      <label for="su-name">Full Name</label>
+      <div class="input-wrap">
+        <span class="input-icon">👤</span>
+        <input type="text" id="su-name" placeholder="Your full name" autocomplete="name">
+      </div>
+      <span class="error-msg" id="su-name-err">Name is required.</span>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group" style="margin-bottom:0">
+        <label for="su-email">Email</label>
+        <div class="input-wrap">
+          <span class="input-icon">✉️</span>
+          <input type="email" id="su-email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <span class="error-msg" id="su-email-err">Valid email required.</span>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label for="su-mobile">Mobile</label>
+        <div class="input-wrap">
+          <span class="input-icon">📱</span>
+          <input type="tel" id="su-mobile" placeholder="10-digit" maxlength="10" autocomplete="tel">
+        </div>
+        <span class="error-msg" id="su-mobile-err">10-digit number required.</span>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-top:16px">
+      <label for="su-institution">Institution</label>
+      <div class="input-wrap">
+        <span class="input-icon">🏫</span>
+        <input type="text" id="su-institution" placeholder="College / Organization" autocomplete="organization">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group" style="margin-bottom:0">
+        <label for="su-qual">Qualification</label>
+        <div class="input-wrap">
+          <span class="input-icon">🎓</span>
+          <input type="text" id="su-qual" placeholder="e.g. B.Tech CSE">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label for="su-address">Address</label>
+        <div class="input-wrap">
+          <span class="input-icon">📍</span>
+          <input type="text" id="su-address" placeholder="City, State" autocomplete="address-level2">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-top:16px">
+      <label for="su-password">Password</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="su-password" placeholder="Min 6 characters" autocomplete="new-password">
+        <button class="pw-toggle" onclick="togglePw('su-password',this)" tabindex="-1">👁️</button>
+      </div>
+      <span class="error-msg" id="su-pw-err">Password must be at least 6 characters.</span>
+    </div>
+
+    <button class="cta-btn" id="signUpBtn" onclick="handleSignUp()">Create Account →</button>
+
+    <div class="brand-strip">Powered by <span>AI Tools Hub</span> · Secured & Private</div>
+  </div>
+
+  <!-- ─── FORGOT PASSWORD ─── -->
+  <div class="screen" id="forgotScreen">
+    <div class="screen-header">
+      <h1>Reset<br>password</h1>
+      <p>We'll send a 6-digit code to your email</p>
+    </div>
+
+    <!-- Step 1: Enter email -->
+    <div id="forgotStep1">
+      <span class="back-link" onclick="switchTab('signIn')">← Back to Sign In</span>
+
+      <div class="form-group">
+        <label for="fp-email">Registered Email</label>
+        <div class="input-wrap">
+          <span class="input-icon">✉️</span>
+          <input type="email" id="fp-email" placeholder="you@example.com">
+        </div>
+        <span class="error-msg" id="fp-email-err">Please enter a valid email.</span>
+      </div>
+
+      <button class="cta-btn" id="sendOtpBtn" onclick="handleSendOtp()">Send Reset Code →</button>
+    </div>
+
+    <!-- Step 2: Enter OTP + new password -->
+    <div id="forgotStep2" style="display:none">
+      <span class="back-link" onclick="backToStep1()">← Change email</span>
+
+      <div class="otp-info">
+        Code sent to <span id="fp-email-display"></span>. Check your inbox (may take ~1 min). Expires in <span>15 minutes</span>.
+      </div>
+
+      <div class="form-group">
+        <label for="fp-otp">6-Digit Code</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔑</span>
+          <input type="text" id="fp-otp" placeholder="123456" maxlength="6"
+                 style="letter-spacing:6px;font-size:20px;font-weight:700">
+        </div>
+        <span class="error-msg" id="fp-otp-err">Enter the 6-digit code.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="fp-newpw">New Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="fp-newpw" placeholder="Min 6 characters">
+          <button class="pw-toggle" onclick="togglePw('fp-newpw',this)" tabindex="-1">👁️</button>
+        </div>
+        <span class="error-msg" id="fp-newpw-err">Password must be at least 6 characters.</span>
+      </div>
+
+      <button class="cta-btn" id="resetBtn" onclick="handleResetPassword()">Reset Password →</button>
+    </div>
+
+    <div class="brand-strip">Powered by <span>AI Tools Hub</span> · Secured & Private</div>
+  </div>
+
+</div><!-- /app-wrapper -->
+
+<script>
+  // ══════════════════════════════════════════════
+  //  UTILITIES
+  // ══════════════════════════════════════════════
+
+  function showErr(id, show) {
+    document.getElementById(id).classList.toggle('visible', show);
+  }
+  function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  function validPhone(v) { return /^\d{10}$/.test(v); }
+
+  function togglePw(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const isText = input.type === 'text';
+    input.type = isText ? 'password' : 'text';
+    btn.textContent = isText ? '👁️' : '🙈';
+  }
+
+  let toastTimer;
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show ' + type;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = ''; }, 3500);
+  }
+
+  function showSpinner(msg = 'Please wait…') {
+    document.getElementById('spinnerMsg').textContent = msg;
+    document.getElementById('spinner').classList.add('show');
+  }
+  function hideSpinner() {
+    document.getElementById('spinner').classList.remove('show');
+  }
+
+  function setLoading(btnId, loading, defaultText) {
+    const btn = document.getElementById(btnId);
+    btn.disabled = loading;
+    btn.textContent = loading ? 'Please wait…' : defaultText;
+  }
+
+  // ══════════════════════════════════════════════
+  //  SCREEN NAVIGATION
+  // ══════════════════════════════════════════════
+
+  function switchTab(tab) {
+    const isSignIn = tab === 'signIn';
+    document.getElementById('signInScreen').classList.toggle('active', isSignIn);
+    document.getElementById('signUpScreen').classList.toggle('active', !isSignIn);
+    document.getElementById('forgotScreen').classList.remove('active');
+
+    document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+      if (isSignIn) btn.classList.toggle('active', i % 2 === 0);
+      else          btn.classList.toggle('active', i % 2 === 1);
+    });
+  }
+
+  function switchScreen(screenId) {
+    ['signInScreen','signUpScreen','forgotScreen'].forEach(id => {
+      document.getElementById(id).classList.remove('active');
+    });
+    document.getElementById(screenId).classList.add('active');
+  }
+
+  function goToSignIn() {
+    document.getElementById('successOverlay').classList.remove('show');
+    switchTab('signIn');
+  }
+
+  function backToStep1() {
+    document.getElementById('forgotStep1').style.display = 'block';
+    document.getElementById('forgotStep2').style.display = 'none';
+  }
+
+  // ══════════════════════════════════════════════
+  //  SIGN IN  → calls validateUser in Code.gs
+  // ══════════════════════════════════════════════
+
+  function handleSignIn() {
+    const email = document.getElementById('si-email').value.trim();
+    const pw    = document.getElementById('si-password').value;
+    let valid = true;
+
+    if (!validEmail(email)) { showErr('si-email-err', true); valid = false; }
+    else                       showErr('si-email-err', false);
+
+    if (pw.length < 6)         { showErr('si-pw-err', true);    valid = false; }
+    else                        showErr('si-pw-err', false);
+
+    if (!valid) return;
+
+    setLoading('signInBtn', true, 'Sign In →');
+    showSpinner('Signing you in…');
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hideSpinner();
+        setLoading('signInBtn', false, 'Sign In →');
+        if (res.success) {
+          // Store session info in sessionStorage for use in the main dashboard
+          sessionStorage.setItem('userEmail', email);
+          sessionStorage.setItem('userCredits', res.credits);
+          sessionStorage.setItem('isAdmin', res.isAdmin);
+
+          showToast('✅ Signed in successfully!', 'success');
+
+          // Redirect or load dashboard — update this URL to your dashboard page
+          // For now we show a success message; replace with window.location or
+          // google.script.history if your app has a main page.
+          setTimeout(() => {
+            showToast('🚀 Redirecting to dashboard…', 'success');
+            // window.location.href = 'YOUR_DASHBOARD_URL'; // ← plug in your dashboard URL here
+          }, 1200);
+        } else {
+          showToast('❌ Invalid email or password.', 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        hideSpinner();
+        setLoading('signInBtn', false, 'Sign In →');
+        showToast('⚠️ Server error: ' + err.message, 'error');
+      })
+      .validateUser(email, pw);
+  }
+
+  // ══════════════════════════════════════════════
+  //  SIGN UP  → calls createAccount in Code.gs
+  // ══════════════════════════════════════════════
+
+  function handleSignUp() {
+    const name   = document.getElementById('su-name').value.trim();
+    const email  = document.getElementById('su-email').value.trim();
+    const mobile = document.getElementById('su-mobile').value.trim();
+    const inst   = document.getElementById('su-institution').value.trim();
+    const qual   = document.getElementById('su-qual').value.trim();
+    const addr   = document.getElementById('su-address').value.trim();
+    const pw     = document.getElementById('su-password').value;
+    let valid = true;
+
+    if (!name)           { showErr('su-name-err',   true); valid = false; } else showErr('su-name-err',   false);
+    if (!validEmail(email)){ showErr('su-email-err', true); valid = false; } else showErr('su-email-err', false);
+    if (!validPhone(mobile)){ showErr('su-mobile-err',true);valid = false; } else showErr('su-mobile-err',false);
+    if (pw.length < 6)   { showErr('su-pw-err',     true); valid = false; } else showErr('su-pw-err',     false);
+
+    if (!valid) return;
+
+    setLoading('signUpBtn', true, 'Create Account →');
+    showSpinner('Creating your account…');
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hideSpinner();
+        setLoading('signUpBtn', false, 'Create Account →');
+        if (res.success) {
+          document.getElementById('successOverlay').classList.add('show');
+        } else {
+          showToast('❌ ' + (res.message || 'Could not create account.'), 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        hideSpinner();
+        setLoading('signUpBtn', false, 'Create Account →');
+        showToast('⚠️ Server error: ' + err.message, 'error');
+      })
+      .createAccount(email, pw, name, mobile, inst, addr, qual);
+  }
+
+  // ══════════════════════════════════════════════
+  //  FORGOT PASSWORD — STEP 1: Send OTP
+  //  → calls sendPasswordResetCode in Code.gs
+  // ══════════════════════════════════════════════
+
+  function handleSendOtp() {
+    const email = document.getElementById('fp-email').value.trim();
+
+    if (!validEmail(email)) { showErr('fp-email-err', true); return; }
+    showErr('fp-email-err', false);
+
+    setLoading('sendOtpBtn', true, 'Send Reset Code →');
+    showSpinner('Sending reset code…');
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hideSpinner();
+        setLoading('sendOtpBtn', false, 'Send Reset Code →');
+        if (res.success) {
+          document.getElementById('fp-email-display').textContent = email;
+          document.getElementById('forgotStep1').style.display = 'none';
+          document.getElementById('forgotStep2').style.display = 'block';
+          showToast('📧 Code sent! Check your inbox.', 'success');
+        } else {
+          showToast('❌ ' + (res.message || 'Could not send code.'), 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        hideSpinner();
+        setLoading('sendOtpBtn', false, 'Send Reset Code →');
+        showToast('⚠️ ' + err.message, 'error');
+      })
+      .sendPasswordResetCode(email);
+  }
+
+  // ══════════════════════════════════════════════
+  //  FORGOT PASSWORD — STEP 2: Verify & Reset
+  //  → calls verifyAndResetPassword in Code.gs
+  // ══════════════════════════════════════════════
+
+  function handleResetPassword() {
+    const email  = document.getElementById('fp-email').value.trim();
+    const otp    = document.getElementById('fp-otp').value.trim();
+    const newpw  = document.getElementById('fp-newpw').value;
+    let valid = true;
+
+    if (otp.length !== 6 || !/^\d{6}$/.test(otp)) { showErr('fp-otp-err', true);   valid = false; }
+    else                                              showErr('fp-otp-err', false);
+
+    if (newpw.length < 6) { showErr('fp-newpw-err', true);  valid = false; }
+    else                    showErr('fp-newpw-err', false);
+
+    if (!valid) return;
+
+    setLoading('resetBtn', true, 'Reset Password →');
+    showSpinner('Resetting password…');
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hideSpinner();
+        setLoading('resetBtn', false, 'Reset Password →');
+        if (res.success) {
+          showToast('✅ Password reset! Please sign in.', 'success');
+          // Reset forgot UI state
+          document.getElementById('fp-otp').value   = '';
+          document.getElementById('fp-newpw').value = '';
+          backToStep1();
+          setTimeout(() => switchTab('signIn'), 1400);
+        } else {
+          showToast('❌ ' + (res.message || 'Reset failed.'), 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        hideSpinner();
+        setLoading('resetBtn', false, 'Reset Password →');
+        showToast('⚠️ ' + err.message, 'error');
+      })
+      .verifyAndResetPassword(email, otp, newpw);
+  }
+</script>
+</body>
+</html>
